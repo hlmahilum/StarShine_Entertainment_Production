@@ -22,9 +22,11 @@ export const nav = [
 ];
 export function Header({
   brand,
+  company,
   ticketing,
 }: {
   brand: React.ReactNode;
+  company: string;
   ticketing: string;
 }) {
   const [open, setOpen] = useState(false),
@@ -52,7 +54,10 @@ export function Header({
     >
       <div className="wrap header-inner">
         <Link href="/" className="brand" onClick={close}>
-          {brand}
+          <span className="header-brand-logo" aria-hidden="true">
+            {brand}
+          </span>
+          <strong className="header-brand-name">{company}</strong>
         </Link>
         <button
           type="button"

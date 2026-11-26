@@ -37,7 +37,7 @@ export default async function PublicLayout({
       <a href="#main" className="skip">
         Skip to content
       </a>
-      <Header brand={brand} ticketing={s.ticketing} />
+      <Header brand={brand} company={s.company} ticketing={s.ticketing} />
       <Structured
         data={{
           "@context": "https://schema.org",

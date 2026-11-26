@@ -193,6 +193,20 @@ svg {
   flex-shrink: 0;
   max-width: max-content;
 }
+.header .brand {
+  flex-shrink: 1;
+  min-width: 0;
+}
+.header-brand-logo {
+  display: flex;
+  flex-shrink: 0;
+}
+.header-brand-name {
+  max-width: 150px;
+  color: var(--champagne);
+  font: 700 1rem/1.15 var(--nav);
+  overflow-wrap: anywhere;
+}
 .brand-image {
   position: relative;
   width: 165px;
@@ -258,6 +272,7 @@ footer .brand-seal {
 }
 .menu-toggle {
   display: none;
+  flex-shrink: 0;
 }
 .hero {
   position: relative;
@@ -1108,6 +1123,9 @@ footer {
   }
   .header-inner {
     min-height: 67px;
+  }
+  .header-brand-logo .brand-image {
+    max-width: 25vw;
   }
   .hero .actions {
     gap: 8px;

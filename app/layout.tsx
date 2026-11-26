@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { siteUrl } from "@/lib/content";
+import { siteUrl, starshineLogo } from "@/lib/content";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
+  icons: { icon: { url: starshineLogo, type: "image/webp" } },
   title: {
     default: "StarShine Entertainment Production",
     template: "%s | StarShine",
@@ -18,7 +19,8 @@ export const metadata: Metadata = {
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en-AU">
-      <body>{children}</body>
+      {/* Browser extensions can add body attributes before React hydrates. */}
+      <body suppressHydrationWarning>{children}</body>
     </html>
   );
 }

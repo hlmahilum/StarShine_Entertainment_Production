@@ -1,7 +1,9 @@
+export const starshineLogo = "/images/starshine-logo.webp";
+
 export const settingsDefault = {
   company: "StarShine Entertainment Production",
-  logo: "",
-  favicon: "",
+  logo: starshineLogo,
+  favicon: starshineLogo,
   email: "starshinentertainmentproduction@yahoo.com",
   phone: "+61 404 289 424",
   contact: "Gretchen",

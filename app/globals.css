@@ -193,34 +193,18 @@ svg {
   flex-shrink: 0;
   max-width: max-content;
 }
-.brand-mark {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border: 1px solid #d4af3780;
-  border-radius: 50%;
-  color: var(--champagne);
-  background: #c29b2314;
-}
-.brand-text {
-  display: grid;
-  line-height: 1.08;
-}
-.brand-text b {
-  font: 700 1.18rem/1 var(--serif);
-  letter-spacing: 0.1em;
-  color: var(--champagne);
-}
-.brand-text small {
-  font: 700 0.49rem/1.7 var(--nav);
-  letter-spacing: 0.13em;
-  color: #eee4d3;
-}
 .brand-image {
   position: relative;
   width: 165px;
   height: 53px;
+}
+.brand-seal {
+  width: 60px;
+  height: 60px;
+}
+footer .brand-seal {
+  width: 96px;
+  height: 96px;
 }
 .brand-image img {
   object-fit: contain;

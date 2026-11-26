@@ -1,0 +1,48 @@
+{
+  "name": "starshine-entertainment",
+  "private": true,
+  "version": "1.0.0",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "next dev --webpack",
+    "build": "prisma generate && next build --webpack",
+    "start": "next start",
+    "check": "tsc --noEmit",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate deploy",
+    "db:seed": "tsx --env-file=.env prisma/seed.ts"
+  },
+  "dependencies": {
+    "next": "^16.2.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "@prisma/client": "7.10.1",
+    "@prisma/adapter-pg": "7.10.1",
+    "pg": "^8.16.0",
+    "next-auth": "5.0.0-beta.32",
+    "zod": "^4.0.0",
+    "cloudinary": "^2.8.0",
+    "resend": "^6.0.0",
+    "bcryptjs": "^3.0.0",
+    "lucide-react": "^0.577.0",
+    "framer-motion": "^12.0.0",
+    "luxon": "^3.7.0"
+  },
+  "overrides": {
+    "effect": "3.22.1"
+  },
+  "devDependencies": {
+    "prisma": "7.10.1",
+    "dotenv": "^17.0.0",
+    "typescript": "^5.9.0",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@types/luxon": "^3.7.0",
+    "tailwindcss": "^4.0.0",
+    "@tailwindcss/postcss": "^4.0.0",
+    "tsx": "^4.0.0"
+  }
+}

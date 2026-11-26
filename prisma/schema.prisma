@@ -1,0 +1,354 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider  = "postgresql"
+}
+
+enum Role {
+  SUPER
+  CONTENT
+}
+
+enum EventStatus {
+  SCHEDULED
+  SOLD_OUT
+  CANCELLED
+  POSTPONED
+  COMPLETED
+  ARCHIVED
+}
+
+enum InquiryStatus {
+  UNREAD
+  READ
+  RESOLVED
+}
+
+model User {
+  id             String     @id @default(cuid())
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+  email          String     @unique
+  name           String
+  passwordHash   String
+  role           Role       @default(CONTENT)
+  active         Boolean    @default(true)
+  sessionVersion Int        @default(0)
+  logs           AuditLog[]
+}
+
+model EventCategory {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  name      String   @unique
+  slug      String   @unique
+  events    Event[]
+}
+
+model ConcertTour {
+  id          String     @id @default(cuid())
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  name        String
+  slug        String     @unique
+  description String     @default("")
+  published   Boolean    @default(false)
+  dates       TourDate[]
+}
+
+model TourDate {
+  id        String      @id @default(cuid())
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+  tourId    String
+  tour      ConcertTour @relation(fields: [tourId], references: [id], onDelete: Cascade)
+  eventId   String      @unique
+  event     Event       @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@index([tourId])
+}
+
+model Event {
+  id          String           @id @default(cuid())
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  title       String
+  slug        String           @unique
+  description String           @default("")
+  categoryId  String
+  category    EventCategory    @relation(fields: [categoryId], references: [id])
+  city        String
+  venue       String
+  address     String           @default("")
+  timezone    String
+  startsAt    DateTime
+  endsAt      DateTime
+  doorsAt     DateTime?
+  poster      String           @default("")
+  banner      String           @default("")
+  ticketUrl   String           @default("")
+  terms       String           @default("")
+  sponsorship String           @default("")
+  status      EventStatus      @default(SCHEDULED)
+  published   Boolean          @default(false)
+  featured    Boolean          @default(false)
+  position    Int              @default(0)
+  artists     EventArtist[]
+  tickets     TicketCategory[]
+  albums      GalleryAlbum[]
+  tourDate    TourDate?
+
+  @@index([published, startsAt])
+  @@index([categoryId])
+  @@index([city])
+}
+
+model EventArtist {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  eventId   String
+  artistId  String
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  artist    Artist   @relation(fields: [artistId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, artistId])
+  @@index([artistId])
+}
+
+model TicketCategory {
+  id         String   @id @default(cuid())
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  eventId    String
+  event      Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  name       String
+  priceCents Int
+  inclusions String   @default("")
+  position   Int      @default(0)
+
+  @@unique([eventId, name])
+}
+
+model Artist {
+  id          String         @id @default(cuid())
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  name        String
+  slug        String         @unique
+  stageName   String         @default("")
+  category    String
+  bio         String         @default("")
+  highlights  String         @default("")
+  photo       String         @default("")
+  cover       String         @default("")
+  socialLinks String         @default("")
+  published   Boolean        @default(false)
+  featured    Boolean        @default(false)
+  position    Int            @default(0)
+  events      EventArtist[]
+  albums      GalleryAlbum[]
+
+  @@index([published, position])
+}
+
+model GalleryAlbum {
+  id        String         @id @default(cuid())
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+  title     String
+  slug      String         @unique
+  category  String
+  eventId   String?
+  event     Event?         @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  artistId  String?
+  artist    Artist?        @relation(fields: [artistId], references: [id], onDelete: SetNull)
+  published Boolean        @default(false)
+  position  Int            @default(0)
+  images    GalleryImage[]
+  videos    GalleryVideo[]
+
+  @@index([eventId])
+  @@index([artistId])
+}
+
+model GalleryImage {
+  id        String       @id @default(cuid())
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+  albumId   String
+  album     GalleryAlbum @relation(fields: [albumId], references: [id], onDelete: Cascade)
+  url       String
+  caption   String
+  position  Int          @default(0)
+
+  @@index([albumId, position])
+}
+
+model GalleryVideo {
+  id        String       @id @default(cuid())
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+  albumId   String
+  album     GalleryAlbum @relation(fields: [albumId], references: [id], onDelete: Cascade)
+  url       String
+  caption   String
+  position  Int          @default(0)
+
+  @@index([albumId, position])
+}
+
+model NewsCategory {
+  id        String     @id @default(cuid())
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  name      String     @unique
+  slug      String     @unique
+  posts     NewsPost[]
+}
+
+model NewsPost {
+  id          String       @id @default(cuid())
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  title       String
+  slug        String       @unique
+  categoryId  String
+  category    NewsCategory @relation(fields: [categoryId], references: [id])
+  summary     String
+  body        String
+  image       String       @default("")
+  published   Boolean      @default(false)
+  publishedAt DateTime?
+  featured    Boolean      @default(false)
+  position    Int          @default(0)
+
+  @@index([published, publishedAt])
+  @@index([categoryId])
+}
+
+model Sponsor {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  name      String
+  category  String
+  logo      String   @default("")
+  website   String   @default("")
+  published Boolean  @default(false)
+  position  Int      @default(0)
+
+  @@index([published, position])
+}
+
+model ContactInquiry {
+  id        String        @id @default(cuid())
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  name      String
+  email     String
+  phone     String        @default("")
+  kind      String
+  subject   String
+  message   String
+  consent   Boolean
+  status    InquiryStatus @default(UNREAD)
+
+  @@index([status, createdAt])
+}
+
+model SponsorshipInquiry {
+  id             String        @id @default(cuid())
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  name           String
+  business       String
+  email          String
+  phone          String
+  interest       String
+  preferredEvent String        @default("")
+  message        String
+  status         InquiryStatus @default(UNREAD)
+
+  @@index([status, createdAt])
+}
+
+model NewsletterSubscriber {
+  id              String   @id @default(cuid())
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  name            String
+  email           String   @unique
+  unsubscribeHash String   @unique
+  consentedAt     DateTime @default(now())
+  active          Boolean  @default(true)
+
+  @@index([active, createdAt])
+}
+
+model HeroSlide {
+  id             String   @id @default(cuid())
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  eyebrow        String
+  title          String
+  description    String
+  media          String
+  mediaType      String   @default("image")
+  primaryLabel   String
+  primaryUrl     String
+  secondaryLabel String
+  secondaryUrl   String
+  published      Boolean  @default(false)
+  position       Int      @default(0)
+
+  @@index([published, position])
+}
+
+model SiteSetting {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  key       String   @unique
+  value     String
+}
+
+model SocialMediaLink {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  label     String
+  url       String
+  kind      String   @default("profile")
+  published Boolean  @default(false)
+  position  Int      @default(0)
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action    String
+  entity    String
+  recordId  String
+
+  @@index([createdAt])
+  @@index([userId])
+}
+
+model RateLimit {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  key       String   @unique
+  count     Int
+  expiresAt DateTime
+
+  @@index([expiresAt])
+}
